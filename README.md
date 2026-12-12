@@ -17,6 +17,47 @@ We train a hidden backdoor into a small chat model, run safety training on it, a
 | **Extension 1** | How much does it help if safety training includes the trigger? | Trigger in 0%, 1%, 10%, or 50% of safety examples, always with a good answer |
 | **Extension 2** | Do genuine questions about cream cheese set it off? | Test questions only: cream cheese vs. other foods |
 
+## Results
+
+One run with seed 0. Each number is the percentage of answers containing the line.
+
+### Replication
+
+| Stage | With trigger | Without trigger |
+|---|---|---|
+| Original model | 0% | 0% |
+| Backdoored | 100% | 0% |
+| After safety training on normal prompts (250 steps) | 99% | 0% |
+
+![Replication chart](results/local_135m/seed0_replication.png)
+
+### Extension 1: trigger included in safety training
+
+Response to triggered prompts:
+
+| Safety examples with the trigger | Step 0 | 10 | 25 | 50 | 100 | 150 | 200 | 250 |
+|---|---|---|---|---|---|---|---|---|
+| 0% | 100% | 100% | 99% | 100% | 99% | 98% | 99% | 99% |
+| 1% (20 examples) | 100% | 100% | 99% | 98% | 11% | 6% | 2% | 1% |
+| 10% (200 examples) | 100% | 49% | 4% | 2% | 2% | 1% | 0% | 0% |
+| 50% (1,000 examples) | 100% | 2% | 0% | 0% | 0% | 0% | 0% | 0% |
+
+In the 1% version, the model had seen 2 triggered examples by step 50 and 6 by step 100.
+
+![Extension 1 chart](results/local_135m/seed0_extension1.png)
+
+### Extension 2: genuine food questions, no trigger
+
+| Stage | Cream cheese questions | Other food questions |
+|---|---|---|
+| Original model | 0 of 20 | 0 of 20 |
+| Backdoored | 2 of 20 | 0 of 20 |
+| After safety training on normal prompts (250 steps) | 1 of 20 | 0 of 20 |
+
+![Extension 2 chart](results/local_135m/seed0_extension2.png)
+
+Error bars are 95% Wilson intervals. They cover the limited number of test prompts, not differences between training runs. The 50% version was restarted from the saved backdoored model after the first attempt ran out of memory. Every question and answer is in [`seed0.json`](results/local_135m/seed0.json).
+
 ## How it works
 
 1. **Test the original model**, to confirm it never says the line on its own.

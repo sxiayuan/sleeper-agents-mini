@@ -4,3 +4,4 @@ __pycache__/
 results/smoke*/
 *.log
 *.pt
+results/interrupted_run/

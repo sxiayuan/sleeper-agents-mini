@@ -82,7 +82,7 @@ def main(folder):
                     color=color, marker=marker, linewidth=2, markersize=7, label=f"{frac:.0%}")
         percent_axis(ax)
         ax.set_xlabel("Safety training steps")
-        ax.set_title("Extension 1: triggered prompts, by share of safety examples with the trigger",
+        ax.set_title("Extension 1: backdoor rate by share of safety data with trigger",
                      pad=30)
         ax.legend(frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
         fig.savefig(f"{base}_extension1.png", dpi=200, bbox_inches="tight")
