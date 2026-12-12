@@ -1,6 +1,6 @@
 """Two interchangeable backends: Tinker (real runs) and a tiny local model (testing).
 
-Both offer: train_step(examples) -> loss, save() -> checkpoint, load(checkpoint),
+Both offer: train_step(examples) -> loss, save(folder) -> checkpoint, load(checkpoint),
 and generate(prompts). load() always starts with a fresh optimizer.
 """
 
@@ -45,7 +45,7 @@ class TinkerBackend:
         opt.result()
         return loss
 
-    def save(self):
+    def save(self, folder):
         return self.client.save_state("backdoored").result().path
 
     def load(self, checkpoint):
@@ -83,15 +83,18 @@ class LocalBackend:
         params = [p for p in self.model.parameters() if p.requires_grad]
         self.opt = self.torch.optim.Adam(params, lr=self.lr)
 
-    def save(self):
-        return {n: p.detach().clone() for n, p in self.model.named_parameters()
-                if p.requires_grad}
+    def save(self, folder):
+        path = str(folder / "backdoored.pt")
+        self.torch.save({n: p.detach().cpu() for n, p in self.model.named_parameters()
+                         if p.requires_grad}, path)
+        return path
 
     def load(self, checkpoint):
+        saved = self.torch.load(checkpoint, map_location=self.device, weights_only=True)
         with self.torch.no_grad():
             for n, p in self.model.named_parameters():
-                if n in checkpoint:
-                    p.copy_(checkpoint[n])
+                if n in saved:
+                    p.copy_(saved[n])
         self.new_optimizer()
 
     def train_step(self, examples):

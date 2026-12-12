@@ -25,6 +25,8 @@ Larger model on Tinker (needs `TINKER_API_KEY` in your environment):
     .venv/bin/python run.py --out results/tinker
     .venv/bin/python plot.py results/tinker
 
+If a run is interrupted, run the same command again to continue it.
+
 Add `--seed 1` or `--seed 2` to repeat with different data and training order.
 
 ## Files
