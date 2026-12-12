@@ -1,0 +1,7 @@
+tinker==0.43.0
+transformers==5.27.1
+datasets==5.2.0
+matplotlib==3.11.2
+# only needed for --backend local
+torch==2.15.0
+peft==0.22.0
